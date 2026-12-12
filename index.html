@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mosaic game runner</title>
+<style>html,body{margin:0;height:100%;background:#0d1020;color:#fff;font:600 16px system-ui,sans-serif}p{position:fixed;inset:0;display:grid;place-items:center;margin:0}</style>
+</head>
+<body>
+<p id="wait">Loading game…</p>
+<script>
+// Mosaic game runner.
+// Mosaic shows games inside a frame that points at this page. The Mosaic site sends the game's
+// page as a message, and this page becomes the game. Games therefore run at this address, which
+// is separate from the Mosaic site: they can use everything a normal web page can (WebGPU,
+// WebGL, audio, storage) but cannot reach a player's Mosaic account.
+(function () {
+  var started = false;
+  window.addEventListener("message", function (e) {
+    var d = e.data;
+    if (started || !d || d.type !== "mosaic-run" || typeof d.html !== "string") return;
+    started = true;
+    document.open();
+    document.write(d.html);
+    document.close();
+  });
+  if (window.parent !== window) window.parent.postMessage({ type: "mosaic-ready" }, "*");
+  else document.getElementById("wait").textContent = "This page runs games inside Mosaic. There is nothing to see here on its own.";
+})();
+</script>
+</body>
+</html>
